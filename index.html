@@ -18,12 +18,19 @@
       <input type="text" name="pseudo" placeholder="Entrez votre pseudo" required>
     </div>
     <div>
+      <label for="mode">Mode de difficulté</label>
+      <select name="mode">
+        <option value="pairs">Nombre de pairs à trouver</option>
+        <option value="retournement">Limite de retournements</option>
+      </select>
+    </div>
+    <div>
       <label for="difficulty">Niveau de difficulté</label>
       <select name="difficulty">
-        <option value="1">Facile (Chance inifni)</option>
-        <option value="2">Moyen (Carte retournable 10 fois)</option>
-        <option value="3">Difficile (Carte retournable 5 fois)</option>
-        <option value="4">Impossible (Carte retournable 2 fois)</option>
+        <option value="1">Facile</option>
+        <option value="2">Moyen</option>
+        <option value="3">Difficile</option>
+        <option value="4">Impossible</option>
       </select>
     </div>
     <div>
