@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeu de Memory</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+<header><h1>Jeu de Memory</h1></header>
+
+<div class="setup-form">
+  <h2>Démarrer une nouvelle partie</h2>
+  <form class="game-form">
+  <div>
+      <label for="pseudo">Nom du joueur</label>
+      <input type="text" name="pseudo" placeholder="Entrez votre pseudo" required>
+    </div>
+    <div>
+      <label for="difficulty">Niveau de difficulté</label>
+      <select name="difficulty">
+        <option value="1">Facile (Chance inifni)</option>
+        <option value="2">Moyen (Carte retournable 10 fois)</option>
+        <option value="3">Difficile (Carte retournable 5 fois)</option>
+        <option value="4">Impossible (Carte retournable 2 fois)</option>
+      </select>
+    </div>
+    <div>
+      <label for="collection">Collection d'images</label>
+      <select name="collection">
+        <option value="animals">Animaux</option>
+        <option value="fruits">Fruits</option>
+        <option value="cars">Voitures</option>
+      </select>
+    </div>
+    <button type="submit">Démarrer la partie</button>
+  </form>
+</div>
+
+<div class="game-area hidden">
+  <div class="game-area-header"></div>
+  <div class="game-board"></div>
+</div>
+</body>
+</html>

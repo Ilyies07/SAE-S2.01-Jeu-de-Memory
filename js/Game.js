@@ -1,0 +1,223 @@
+import {imageCollections} from './ImageCollection.js';
+import {ApiService} from './ApiService.js';
+
+const Difficulté = {
+  1: Infinity,
+  2: 10,  
+  3: 5, 
+  4: 2, 
+};
+
+export class Game {
+  /**
+   * @type {number} id identifiant de la partie en cours
+   */
+  #id;
+  /** 
+   * @type {DOMManager} 
+  */
+  #domManager;
+  /** 
+   * @type {HTMLElement[]} 
+  */
+  #CarteRetouné = [];
+  /** 
+   * @type {number} 
+  */
+  #PairsTrouvé = 0;
+  /** 
+   * @type {number} 
+  */
+  #NombrePairs = 0;
+  /** 
+   * @type {boolean} 
+  */
+  #Verouille = false;
+  /** 
+   * @type {number|null} 
+  */
+  #TempsIntervalle = null;
+  /** 
+   * @type {number} 
+  */
+  #Secondes = 0;
+  /** 
+   * @type {number} 
+  */
+  #TentativesMax = Infinity;
+
+
+  /**
+   * @param {DOMManager} domManager
+   */
+  constructor(domManager) {
+    this.#domManager = domManager;
+  }
+
+  async endGame() {
+    this.#ArretezTemp();
+
+    const id = this.#id;
+    const nombreDePairesRestante = this.#NombrePairs - this.#PairsTrouvé;
+
+    try {
+      const result = await ApiService.updateGameResult(id, nombreDePairesRestante);
+      console.log('Fin de partie:', result);
+    } catch (error) {
+      console.error('Error:', error);
+      alert(error.message || 'Erreur lors de la fin de la partie');
+    }
+
+    this.#domManager.AfficherFormulaire();
+  }
+
+  /**
+   * Start a new game.
+   * @param {number} id - The game ID.
+   * @param {number} difficulte - Niveau de difficulté (1, 2 ou 3).
+   * @param {string} collection - Nom de la collection d'images.
+   */
+  startGame(id, difficulte, collection) {
+
+    this.#id = id;
+    this.#CarteRetouné = [];
+    this.#PairsTrouvé = 0;
+    this.#Verouille = false;
+    this.#Secondes = 0;
+    this.#TentativesMax = Difficulté[difficulte] ?? Difficulté[2];
+
+    const baseImages = imageCollections[collection];
+    console.log('collection:', collection, 'baseImages:', baseImages);
+    this.#NombrePairs = 8;
+
+    const cards = this.#Mélanger([...baseImages, ...baseImages]);
+    const pseudo = document.querySelector('[name="pseudo"]').value.trim();
+    this.#domManager.AfficherGameArea(pseudo);
+
+    const gameBoard = document.querySelector('.game-board');
+    gameBoard.classList.toggle('cols-5', cards.length > 16);
+
+    this.#domManager.createCards(cards, this.#TentativesMax);
+
+    this.#DemmarezTemp();
+
+    document.querySelector('#abandon').addEventListener('click', () => this.endGame());
+    gameBoard.addEventListener('click', (e) => this.#RetournerCarte(e));
+  }
+
+  /**
+   * Vérifie si les deux cartes retournées forment une paire.
+   */
+  #EstPairs() {
+    const [a, b] = this.#CarteRetouné;
+    const pareille = a.dataset.imageId === b.dataset.imageId;
+
+    if (pareille) {
+      a.classList.add('pareille');
+      b.classList.add('pareille');
+      this.#PairsTrouvé++;
+      this.#CarteRetouné = [];
+      this.#Verouille = false;
+
+      if (this.#PairsTrouvé === this.#NombrePairs) {
+        this.#ArretezTemp();
+        setTimeout(() => {
+          alert('Vous avez trouvé toutes les paires!');
+          this.endGame();
+        }, 300);
+      }
+    } 
+    else {
+      this.#Verouille = true;
+      setTimeout(() => {
+        a.classList.remove('flip');
+        b.classList.remove('flip');
+        this.#CarteRetouné = [];
+        this.#Verouille = false;
+
+        const TentativeAtteint = this.#ReduireCompteur(a) || this.#ReduireCompteur(b);
+        if (TentativeAtteint) {
+          this.#ArretezTemp();
+          setTimeout(() => {
+            alert('Game Over ! Une carte n\'a plus de tentatives.');
+            this.endGame();
+          }, 100);
+        }
+
+      }, 1000);
+    }
+  }
+
+  /**
+   * Démarre le chronomètre.
+   */
+  #DemmarezTemp() {
+    this.#ArretezTemp();
+    this.#Secondes = 0;
+    this.#TempsIntervalle = setInterval(() => {
+      this.#Secondes++;
+      this.#domManager.UpdateTemp(this.#Secondes);
+    }, 1000);
+  }
+
+  /**
+   * Arrête le chronomètre.
+   */
+  #ArretezTemp() {
+    if (this.#TempsIntervalle !== null) {
+      clearInterval(this.#TempsIntervalle);
+      this.#TempsIntervalle = null;
+    }
+  }
+
+  /**
+   * Mélange un tableau (algorithme Fisher-Yates).
+   * @param {any[]} array
+   * @returns {any[]}
+   */
+  #Mélanger(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  /**
+   * Décrémente le compteur de tentatives d'une carte.
+   * Retourne true si la carte est à 0 et n'est pas trouvée.
+   * @param {HTMLElement} card
+   * @returns {boolean}
+   */
+  #ReduireCompteur(card) {
+    // Pas de limite en mode facile
+    if (this.#TentativesMax === Infinity) return false;
+ 
+    const compteur = card.querySelector('.compteur');
+    let tentatives = parseInt(compteur.textContent) - 1;
+    compteur.textContent = tentatives;
+ 
+    if (tentatives <= 0) {
+      card.classList.add('epuise');
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Gère le clic sur une carte.
+   * @param {MouseEvent} e
+   */
+  #RetournerCarte(e) {
+    const card = e.target.closest('.card');
+    if (!card || this.#Verouille || card.classList.contains('flip') || card.classList.contains('pareille')) return;
+
+    card.classList.add('flip');
+    this.#CarteRetouné.push(card);
+
+    if (this.#CarteRetouné.length === 2) {
+      this.#EstPairs();
+    }
+  }
+
+}
