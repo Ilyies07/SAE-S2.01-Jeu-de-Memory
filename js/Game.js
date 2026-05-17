@@ -2,10 +2,17 @@ import {imageCollections} from './ImageCollection.js';
 import {ApiService} from './ApiService.js';
 
 const Difficulté = {
+  1: 4,
+  2: 5,  
+  3: 6,
+  4: 8, 
+};
+
+const Difficulté2 = { 
   1: Infinity,
   2: 10,  
   3: 5, 
-  4: 2, 
+  4: 2,
 };
 
 export class Game {
@@ -42,6 +49,10 @@ export class Game {
   */
   #Secondes = 0;
   /** 
+   * @type {mode} 
+  */
+  #Mode = 'pairs';
+  /** 
    * @type {number} 
   */
   #TentativesMax = Infinity;
@@ -58,10 +69,10 @@ export class Game {
     this.#ArretezTemp();
 
     const id = this.#id;
-    const nombreDePairesRestante = this.#NombrePairs - this.#PairsTrouvé;
+    const nombreDePairsRestante = this.#NombrePairs - this.#PairsTrouvé;
 
     try {
-      const result = await ApiService.updateGameResult(id, nombreDePairesRestante);
+      const result = await ApiService.updateGameResult(id, nombreDePairsRestante);
       console.log('Fin de partie:', result);
     } catch (error) {
       console.error('Error:', error);
@@ -77,20 +88,31 @@ export class Game {
    * @param {number} difficulte - Niveau de difficulté (1, 2 ou 3).
    * @param {string} collection - Nom de la collection d'images.
    */
-  startGame(id, difficulte, collection) {
+  startGame(id, difficulte, collection, mode) {
 
     this.#id = id;
     this.#CarteRetouné = [];
     this.#PairsTrouvé = 0;
     this.#Verouille = false;
     this.#Secondes = 0;
-    this.#TentativesMax = Difficulté[difficulte] ?? Difficulté[2];
+    this.#Mode = mode;
+
+    if (mode === 'pairs') {
+      this.#TentativesMax = Infinity;
+      this.#NombrePairs = Difficulté[difficulte] ?? Difficulté[1];
+    }
+    else{
+      this.#TentativesMax = Difficulté2[difficulte] ?? Difficulté2[1];
+      this.#NombrePairs = 8;
+
+    }
 
     const baseImages = imageCollections[collection];
     console.log('collection:', collection, 'baseImages:', baseImages);
-    this.#NombrePairs = 8;
 
-    const cards = this.#Mélanger([...baseImages, ...baseImages]);
+    const baseImagesP = this.#Mode === 'pairs' ? baseImages.slice(0, this.#NombrePairs) : baseImages;
+    const cards = this.#Mélanger([...baseImagesP, ...baseImagesP]);
+    
     const pseudo = document.querySelector('[name="pseudo"]').value.trim();
     this.#domManager.AfficherGameArea(pseudo);
 
@@ -122,7 +144,7 @@ export class Game {
       if (this.#PairsTrouvé === this.#NombrePairs) {
         this.#ArretezTemp();
         setTimeout(() => {
-          alert('Vous avez trouvé toutes les paires!');
+          alert('Vous avez trouvé toutes les pairs!');
           this.endGame();
         }, 300);
       }
