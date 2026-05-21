@@ -40,7 +40,7 @@ export class DOMManager {
     document.querySelector('.setup-form').classList.add('hidden');
     document.querySelector('.game-area').classList.remove('hidden');
 
-    const manche_ = manche !== null ? `<span>Manche ${manche}</span>` : '';
+    const manche_ = manche !== null ? `<span class="manche">Manche ${manche}</span>` : '';
     const minuteur = manche !== null ? `<span class="minuteur"></span>` : '';
 
     const gameArea = document.querySelector('.game-area');
@@ -62,6 +62,27 @@ export class DOMManager {
     document.querySelector('.game-area').classList.add('hidden');
   }
 
+  AfficherTemp(){
+    const minuteur = document.querySelector('.minuteur')
+    const chrono = document.querySelector('.game-timer')
+
+    if(chrono)
+      chrono.classList.remove('hidden');
+    if(minuteur)
+      minuteur.classList.add('hidden');
+  }
+
+
+  AfficherMinuteur(){
+    const minuteur = document.querySelector('.minuteur')
+    const chrono = document.querySelector('.game-timer')
+
+    if(chrono)
+      chrono.classList.add('hidden');
+    if(minuteur)
+      minuteur.classList.remove('hidden');
+  }
+
   /**
    * Met à jour l'affichage du chronomètre.
    * @param {number} seconds
@@ -76,4 +97,6 @@ export class DOMManager {
     const element = document.querySelector('.minuteur');
     if (element) element.textContent = `⏱ ${secondes}s`;
   }
+
+
 }

@@ -96,6 +96,7 @@ export class Game {
   }
 
   async endGame() {
+    this.#ArretezMinuteur();
     this.#ArretezTemp();
 
     const id = this.#id;
@@ -132,6 +133,7 @@ export class Game {
       this.#NombrePairs = Difficulté[difficulte] ?? Difficulté[1];
       if (this.#MS) 
         this.#MSTemps = MortSubite[difficulte] ?? Infinity;
+
     }
     else{
       this.#TentativesMax = Difficulté2[difficulte] ?? Difficulté2[1];
@@ -164,10 +166,14 @@ export class Game {
 
     this.#domManager.createCards(cards, this.#TentativesMax);
 
-    if (this.#MS && this.#MSType === 'pairs')
-      this.#DemmarezCompteur();
-
-    this.#DemmarezTemp();
+    if (this.#MS && this.#MSType === 'pairs'){
+      this.#DemarrezMinuteur();
+      this.#domManager.AfficherMinuteur();
+    }
+    else{
+      this.#DemmarezTemp();
+      this.#domManager.AfficherTemp();
+    }
 
     document.querySelector('#abandon').addEventListener('click', () => this.endGame());
 
@@ -203,6 +209,7 @@ export class Game {
 
       if (this.#PairsTrouvé === this.#NombrePairs) {
         this.#ArretezTemp();
+        this.#ArretezMinuteur();
         if (this.#MS) 
           this.#mancheReussie(this.#Collection);
         else{
@@ -256,7 +263,7 @@ export class Game {
     }
   }
 
-  #DemmarezCompteur() {
+  #DemarrezMinuteur() {
     clearInterval(this.#MinuteurIntervalle);
     let restant = this.#MSTemps;
     this.#domManager.UpdateMinuteur(restant);
@@ -305,6 +312,9 @@ export class Game {
     if (this.#TentativesMax === Infinity) return false;
  
     const compteur = card.querySelector('.compteur');
+    if (!compteur) 
+      return false;
+
     let tentatives = parseInt(compteur.textContent) - 1;
     compteur.textContent = tentatives;
  
