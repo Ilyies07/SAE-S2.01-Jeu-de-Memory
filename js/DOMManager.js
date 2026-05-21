@@ -36,16 +36,20 @@ export class DOMManager {
    * Affiche la zone de jeu et cache le formulaire.
    * @param {string} playerName
    */
-  AfficherGameArea(playerName) {
+  AfficherGameArea(playerName, manche) {
     document.querySelector('.setup-form').classList.add('hidden');
+    document.querySelector('.game-area').classList.remove('hidden');
+
+    const manche_ = manche !== null ? `<span>Manche ${manche}</span>` : '';
+    const minuteur = manche !== null ? `<span class="minuteur"></span>` : '';
 
     const gameArea = document.querySelector('.game-area');
     gameArea.classList.remove('hidden');
 
     const header = document.querySelector('.game-area-header');
     header.innerHTML = `
-      <h2>Joueur : ${playerName}</h2>
-      <span class="game-timer">00:00</span>
+      <h2>Joueur : ${playerName}</h2>${manche_}
+      <span class="game-timer">00:00</span>${minuteur}
       <button id="abandon">Abandonner</button>
     `;
   }
@@ -62,9 +66,14 @@ export class DOMManager {
    * Met à jour l'affichage du chronomètre.
    * @param {number} seconds
    */
-  UpdateTemp(seconds) {
-    const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
-    const ss = String(seconds % 60).padStart(2, '0');
+  UpdateTemp(secondes) {
+    const mm = String(Math.floor(secondes / 60)).padStart(2, '0');
+    const ss = String(secondes % 60).padStart(2, '0');
     document.querySelector('.game-timer').textContent = `${mm}:${ss}`;
+  }
+
+  UpdateMinuteur(secondes) {
+    const element = document.querySelector('.minuteur');
+    if (element) element.textContent = `⏱ ${secondes}s`;
   }
 }

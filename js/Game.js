@@ -15,6 +15,13 @@ const Difficulté2 = {
   4: 2,
 };
 
+const MortSubite = { 
+  1: 120,
+  2: 90,
+  3: 60,
+  4: 30 
+};
+
 export class Game {
   /**
    * @type {number} id identifiant de la partie en cours
@@ -49,14 +56,37 @@ export class Game {
   */
   #Secondes = 0;
   /** 
-   * @type {mode} 
+   * @type {string} 
   */
   #Mode = 'pairs';
   /** 
    * @type {number} 
   */
   #TentativesMax = Infinity;
-
+  /** 
+   * @type {number} 
+  */
+  #Manche = 0;
+  /** 
+   * @type {boolean} 
+  */
+  #MS = false;
+  /** 
+   * @type {number} 
+  */
+  #MSTemps = Infinity;
+  /** 
+   * @type {string} 
+  */
+  #MSType = null;
+  /** 
+   * @type {string} 
+  */
+  #Collection
+  /** 
+   * @type {number} 
+  */
+  #MinuteurIntervalle = null;
 
   /**
    * @param {DOMManager} domManager
@@ -88,24 +118,37 @@ export class Game {
    * @param {number} difficulte - Niveau de difficulté (1, 2 ou 3).
    * @param {string} collection - Nom de la collection d'images.
    */
-  startGame(id, difficulte, collection, mode) {
+  startGame(id, difficulte, collection, mode, gameMode) {
 
     this.#id = id;
-    this.#CarteRetouné = [];
-    this.#PairsTrouvé = 0;
-    this.#Verouille = false;
-    this.#Secondes = 0;
     this.#Mode = mode;
+    this.#MS = gameMode === 'mort-subite';
+    this.#Manche = 0;
+    this.#MSType = mode;
+    this.#Collection = collection
 
     if (mode === 'pairs') {
       this.#TentativesMax = Infinity;
       this.#NombrePairs = Difficulté[difficulte] ?? Difficulté[1];
+      if (this.#MS) 
+        this.#MSTemps = MortSubite[difficulte] ?? Infinity;
     }
     else{
       this.#TentativesMax = Difficulté2[difficulte] ?? Difficulté2[1];
       this.#NombrePairs = 8;
-
+    
     }
+
+    this.#lancerManche(collection);
+  }
+
+  #lancerManche(collection) {
+
+    this.#CarteRetouné = [];
+    this.#PairsTrouvé = 0;
+    this.#Verouille = false;
+    this.#Secondes = 0;
+    this.#Manche++;
 
     const baseImages = imageCollections[collection];
     console.log('collection:', collection, 'baseImages:', baseImages);
@@ -114,17 +157,34 @@ export class Game {
     const cards = this.#Mélanger([...baseImagesP, ...baseImagesP]);
     
     const pseudo = document.querySelector('[name="pseudo"]').value.trim();
-    this.#domManager.AfficherGameArea(pseudo);
+    this.#domManager.AfficherGameArea(pseudo,  this.#MS ? this.#Manche : null);
 
     const gameBoard = document.querySelector('.game-board');
     gameBoard.classList.toggle('cols-5', cards.length > 16);
 
     this.#domManager.createCards(cards, this.#TentativesMax);
 
+    if (this.#MS && this.#MSType === 'pairs')
+      this.#DemmarezCompteur();
+
     this.#DemmarezTemp();
 
     document.querySelector('#abandon').addEventListener('click', () => this.endGame());
-    gameBoard.addEventListener('click', (e) => this.#RetournerCarte(e));
+
+    const NouveauGameBoard = gameBoard.cloneNode(true);
+    gameBoard.replaceWith(NouveauGameBoard);
+    NouveauGameBoard.addEventListener('click', (e) => this.#RetournerCarte(e));
+  }
+
+  #mancheReussie() {
+    
+
+    let message = `Manche ${this.#Manche} réussie !`;
+    if (this.#MSType === 'pairs') {
+      this.#MSTemps = Math.max(10, this.#MSTemps - 10);
+      message += `\nProchain timer : ${this.#MSTemps}s`;
+    }
+    setTimeout(() => { alert(message + '\n\nAppuyez sur OK pour continuer.'); this.#lancerManche(this.#Collection); }, 300);
   }
 
   /**
@@ -143,10 +203,14 @@ export class Game {
 
       if (this.#PairsTrouvé === this.#NombrePairs) {
         this.#ArretezTemp();
-        setTimeout(() => {
-          alert('Vous avez trouvé toutes les pairs!');
-          this.endGame();
-        }, 300);
+        if (this.#MS) 
+          this.#mancheReussie(this.#Collection);
+        else{
+          setTimeout(() => {
+            alert('Vous avez trouvé toutes les pairs!');
+            this.endGame();
+          }, 300);
+        }   
       }
     } 
     else {
@@ -161,7 +225,7 @@ export class Game {
         if (TentativeAtteint) {
           this.#ArretezTemp();
           setTimeout(() => {
-            alert('Game Over ! Une carte n\'a plus de tentatives.');
+            alert(`Game Over !  Manche ${this.#Manche} - Une carte n\'a plus de tentatives.`);
             this.endGame();
           }, 100);
         }
@@ -189,6 +253,31 @@ export class Game {
     if (this.#TempsIntervalle !== null) {
       clearInterval(this.#TempsIntervalle);
       this.#TempsIntervalle = null;
+    }
+  }
+
+  #DemmarezCompteur() {
+    clearInterval(this.#MinuteurIntervalle);
+    let restant = this.#MSTemps;
+    this.#domManager.UpdateMinuteur(restant);
+    this.#MinuteurIntervalle = setInterval(() => {
+      restant--;
+      this.#domManager.UpdateMinuteur(restant);
+      if (restant <= 0) {
+        this.#ArretezTemp();
+        this.#ArretezMinuteur();
+        setTimeout(() => { 
+        alert(`💀 Game Over ! Manche ${this.#Manche} — Temps écoulé !`); 
+        this.endGame(); 
+      }, 100);
+      }
+    }, 1000);
+  }
+
+  #ArretezMinuteur() {
+    if (this.#MinuteurIntervalle !== null) {
+      clearInterval(this.#MinuteurIntervalle);
+      this.#MinuteurIntervalle = null;
     }
   }
 
