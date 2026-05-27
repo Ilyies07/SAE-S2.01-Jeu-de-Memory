@@ -13,7 +13,7 @@
 <div class="setup-form">
   <h2>Démarrer une nouvelle partie</h2>
   <form class="game-form">
-  <div>
+    <div>
       <label for="pseudo">Nom du joueur</label>
       <input type="text" name="pseudo" placeholder="Entrez votre pseudo" required>
     </div>
@@ -22,16 +22,17 @@
       <select name="game-mode" id="game-mode">
         <option value="classique">Classique</option>
         <option value="mort-subite">Mort Subite</option>
+        <option value="duel">Duel</option>
       </select>
     </div>
-    <div>
+    <div id="zone-mode">
       <label for="mode">Mode de difficulté</label>
       <select name="mode">
         <option value="pairs">Nombre de pairs à trouver</option>
         <option value="retournement">Limite de retournements</option>
       </select>
     </div>
-    <div>
+    <div id="zone-difficulty">
       <label for="difficulty">Niveau de difficulté</label>
       <select name="difficulty">
         <option value="1">Facile</option>
@@ -55,6 +56,21 @@
 <div class="game-area hidden">
   <div class="game-area-header"></div>
   <div class="game-board"></div>
+</div>
+
+<div class="duel-area hidden">
+  <div class="duel-area-header">
+  </div>
+  <div class="duel-boards">
+    <div class="duel-player" id="player1-area">
+      <div class="duel-player-header" id="player1-header"></div>
+      <div class="game-board" id="gameBoard1"></div>
+    </div>
+    <div class="duel-player" id="player2-area">
+      <div class="duel-player-header" id="player2-header"></div>
+      <div class="game-board" id="gameBoard2"></div>
+    </div>
+  </div>
 </div>
 </body>
 </html>
