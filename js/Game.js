@@ -427,7 +427,7 @@ export class Game {
   }
 
     /**
-     * Arrete le temps du duel
+     * Arrete le temps du duelori
      */
   #ArretezDuelTemp() {
     if (this.#DuelInterval !== null) {
