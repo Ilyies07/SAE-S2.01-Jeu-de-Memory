@@ -194,6 +194,12 @@ export class Game {
     this.#lancerManche(collection);
   }
 
+    /**
+     * Lance une nouvelle manche du jeu.
+     *
+     * @param {string} collection - Nom de la collection d'images à utiliser pour générer les cartes.
+     *
+     */
   #lancerManche(collection) {
 
     this.#CarteRetouné = [];
@@ -231,7 +237,11 @@ export class Game {
     gameBoard.replaceWith(NouveauGameBoard);
     NouveauGameBoard.addEventListener('click', (e) => this.#RetournerCarte(e));
   }
-
+    /**
+     * Lance un duel entre 2 joueurs.
+     *
+     * @param {string} collection - Nom de la collection d'images à utiliser pour générer les cartes.
+     */
   #lancerDuel(collection) {
       this.#ScoreDuel  = [0, 0];
       this.#DuelTemps  = [TempsDuel, TempsDuel];
@@ -256,17 +266,24 @@ export class Game {
   
       const NouveauGameBoard1 = gameBoard1.cloneNode(true);
       gameBoard1.replaceWith(NouveauGameBoard1);
-      NouveauGameBoard1.addEventListener('click', (e) => this.#DuelCliquable(e, 1));
+      NouveauGameBoard1.addEventListener('click', (e) => this.#retourneCarteDuel(e, 1));
   
       const NouveauGameBoard2 = gameBoard2.cloneNode(true);
       gameBoard2.replaceWith(NouveauGameBoard2);
-      NouveauGameBoard2.addEventListener('click', (e) => this.#DuelCliquable(e, 2));
+      NouveauGameBoard2.addEventListener('click', (e) => this.#retourneCarteDuel(e, 2));
   
       document.querySelector('#abandon-duel').addEventListener('click', () => this.endGame());
 
       this.#PasserMain(1);
     }
 
+
+    /**
+     * Lance un duel entre 2 joueurs.
+     *
+     * @param {string} player - Nom du joueur à qui on passe la main.
+     *
+     */
   #PasserMain(player) {
     this.#ArretezDuelTemp();
     this.#DuelActif = player;
@@ -275,8 +292,11 @@ export class Game {
     this.#DemarrezDuelTemp(player);
   }
 
+    /**
+     * Indique si la manche est réussi si toutes les pairs ont été trouvés.
+     *
+     */
   #mancheReussie() {
-    
 
     let message = `Manche ${this.#Manche} réussie !`;
     if (this.#MSType === 'pairs') {
@@ -356,6 +376,9 @@ export class Game {
     }
   }
 
+    /**
+     * Démarre le minuteur lorsque la partie est lancée
+     */
   #DemarrezMinuteur() {
     clearInterval(this.#MinuteurIntervalle);
     let restant = this.#MSTemps;
@@ -374,6 +397,9 @@ export class Game {
     }, 1000);
   }
 
+    /**
+     * Arrete le minuteur
+     */
   #ArretezMinuteur() {
     if (this.#MinuteurIntervalle !== null) {
       clearInterval(this.#MinuteurIntervalle);
@@ -381,6 +407,11 @@ export class Game {
     }
   }
 
+    /**
+     * Démarre le temps d'une partie de duel
+     *
+     * @param player
+     */
   #DemarrezDuelTemp(player) {
     this.#ArretezDuelTemp();
     this.#DuelInterval = setInterval(() => {
@@ -395,6 +426,9 @@ export class Game {
     this.#domManager.UpdateDuelTemp(player, this.#DuelTemps[player - 1]);
   }
 
+    /**
+     * Arrete le temps du duel
+     */
   #ArretezDuelTemp() {
     if (this.#DuelInterval !== null) {
       clearInterval(this.#DuelInterval);
@@ -455,7 +489,13 @@ export class Game {
     }
   }
 
-  #DuelCliquable(e, boardJoueur) {
+    /**
+     * Gère le clic sur une carte en mode duel.
+     *
+     * @param e
+     * @param boardJoueur
+     */
+  #retourneCarteDuel(e, boardJoueur) {
 
     if (boardJoueur !== this.#DuelActif) 
       return;
@@ -473,6 +513,10 @@ export class Game {
       this.#VerifierDuel();
     }
   }
+
+    /**
+     * Vérifie la paire en duel, met à jour le score et gère la progression de la partie.
+     */
 
   #VerifierDuel() {
 
@@ -508,6 +552,11 @@ export class Game {
     }
   }
 
+    /**
+     * Affiche l'issue d'une partie (le gagnant ou égalité).
+     *
+     * @param message
+     */
   #FinDuel(message) {
     this.#ArretezDuelTemp();
     setTimeout(() => {
