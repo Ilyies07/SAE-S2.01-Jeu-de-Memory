@@ -427,7 +427,7 @@ export class Game {
   }
 
     /**
-     * Arrete le temps du duelori
+     * Arrete le temps du duelori--i
      */
   #ArretezDuelTemp() {
     if (this.#DuelInterval !== null) {
@@ -567,7 +567,9 @@ export class Game {
       alert(
         `${message}\n\n` +
         `${this.#DuelPseudo1} : ${score1} paire${score1 > 1 ? 's' : ''}\n` +
-        `${this.#DuelPseudo2} : ${score2} paire${score2 > 1 ? 's' : ''}`
+        `${this.#DuelPseudo2} : ${score2} paire${score2 > 1 ? 's' : ''}\n`
+        `${resultat}`
+
       );
       this.endGame();
     }, 300);
